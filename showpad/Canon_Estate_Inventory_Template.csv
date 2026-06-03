@@ -1,0 +1,5 @@
+job_id,job_name,platform,domain,current_schedule,target_table_count,source_count,transformation_count,uses_mapplet,uses_custom_java,uses_plsql,uses_normalizer,uses_router,uses_scd,is_idmc_queue_drain,canon_classification_simple_medium_complex,business_owner,frozen_do_not_touch,planned_for_retirement,notes
+EXAMPLE_001,Custom_SDE_ECBillingDimension,PowerCenter,OBIA-Billing,Daily 02:00,1,1,8,N,N,N,N,N,Y,N,Medium,Finance SME,N,N,SDE+SIL paired workflow
+EXAMPLE_002,M_CMSU_ACCOUNTS_ORACLE_TO_SFDC,IDMC,CRM-Customer,Every 5 min,1,1,5,N,N,N,N,N,N,Y,Medium,CRM SME,N,N,Queue-drain pattern to SFDC
+EXAMPLE_003,TAMS_SDE_ORA_CUSTATTRFact,PowerCenter,TAMS,Daily 03:30,1,1,4,N,N,N,N,N,N,N,Simple,Sales Ops SME,N,N,
+EXAMPLE_004,Custom_Finance_Close_Consolidation,PowerCenter,Finance,Monthly 1st,3,5,15,Y,N,Y,N,Y,Y,N,Complex,Finance SME,Y,N,Frozen until quarter-end - touch with care

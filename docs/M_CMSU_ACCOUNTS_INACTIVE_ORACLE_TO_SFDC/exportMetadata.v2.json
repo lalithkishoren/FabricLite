@@ -1,0 +1,126 @@
+{
+  "name" : "M_CMSU_ACCOUNTS_INACTIVE_ORACLE_TO_SFDC",
+  "sourceOrgId" : "8dHDP8naqVugUc1XPmLGgr",
+  "sourceOrgName" : "CMSU-QA",
+  "exportedObjects" : [ {
+    "objectGuid" : "kwy7s3ACRYofdi2T8H7fAR",
+    "objectName" : "SFDC_QA",
+    "objectType" : "Connection",
+    "path" : "/SYS",
+    "providerName" : null,
+    "metadata" : {
+      "modelVersion" : {
+        "major" : 0,
+        "minor" : 0
+      },
+      "repoInfo" : {
+        "repoHandle" : "01D3JD0B000000000008"
+      },
+      "objectRefs" : [ "36SeMv8ojk5klHmQmerKWU" ],
+      "contextAttributes" : [ {
+        "name" : "id",
+        "value" : "@1"
+      } ],
+      "additionalInfo" : {
+        "description" : "SFDC_QA",
+        "contentType" : "JSON",
+        "documentState" : "COMPLETE"
+      }
+    }
+  }, {
+    "objectGuid" : "0XehOC3pr1db4Cb9YRTxcB",
+    "objectName" : "ORA_EBS_1211_PRODQASFDC",
+    "objectType" : "Connection",
+    "path" : "/SYS",
+    "providerName" : null,
+    "metadata" : {
+      "modelVersion" : {
+        "major" : 0,
+        "minor" : 0
+      },
+      "repoInfo" : {
+        "repoHandle" : "01D3JD0B00000000000U"
+      },
+      "objectRefs" : [ "36SeMv8ojk5klHmQmerKWU" ],
+      "contextAttributes" : [ {
+        "name" : "id",
+        "value" : "@1"
+      } ],
+      "additionalInfo" : {
+        "description" : "Oracle EBS DEV connection",
+        "contentType" : "JSON",
+        "documentState" : "COMPLETE"
+      }
+    }
+  }, {
+    "objectGuid" : "2f6YTP0imEWkALIfhCejw1",
+    "objectName" : "M_CMSU_ACCOUNTS_INACTIVE_ORACLE_TO_SFDC",
+    "objectType" : "DTEMPLATE",
+    "path" : "/Explore/SRC_TO_SFDC",
+    "providerName" : null,
+    "metadata" : {
+      "modelVersion" : {
+        "major" : 0,
+        "minor" : 0
+      },
+      "repoInfo" : {
+        "repoHandle" : "01D3JD17000000000058"
+      },
+      "objectRefs" : [ "kwy7s3ACRYofdi2T8H7fAR", "0XehOC3pr1db4Cb9YRTxcB" ],
+      "contextAttributes" : [ {
+        "name" : "id",
+        "value" : "@1"
+      } ],
+      "additionalInfo" : {
+        "description" : "",
+        "contentType" : "JSON",
+        "documentState" : "VALID"
+      }
+    }
+  }, {
+    "objectGuid" : "36SeMv8ojk5klHmQmerKWU",
+    "objectName" : "INFAGTWD01",
+    "objectType" : "AgentGroup",
+    "path" : "/SYS",
+    "providerName" : null,
+    "metadata" : {
+      "modelVersion" : {
+        "major" : 0,
+        "minor" : 0
+      },
+      "repoInfo" : {
+        "repoHandle" : "01D3JD25000000000002"
+      },
+      "objectRefs" : [ ],
+      "contextAttributes" : [ {
+        "name" : "id",
+        "value" : "@1"
+      } ],
+      "additionalInfo" : {
+        "description" : null,
+        "contentType" : "JSON",
+        "documentState" : "VALID"
+      }
+    }
+  }, {
+    "objectGuid" : "86aqOoXZmsDcQXVONqVNCi",
+    "objectName" : "SRC_TO_SFDC",
+    "objectType" : "Project",
+    "path" : "/Explore",
+    "providerName" : null,
+    "metadata" : {
+      "modelVersion" : {
+        "major" : 0,
+        "minor" : 0
+      },
+      "repoInfo" : null,
+      "objectRefs" : [ ],
+      "contextAttributes" : [ ],
+      "additionalInfo" : {
+        "description" : "Load different source data to SFDC objects",
+        "contentType" : "Binary",
+        "documentState" : "COMPLETE"
+      }
+    }
+  } ]
+}

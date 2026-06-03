@@ -1,0 +1,6 @@
+objectPath,objectName,objectType,id
+/SYS,SFDC_QA,Connection,kwy7s3ACRYofdi2T8H7fAR
+/SYS,ORA_EBS_1211_PRODQASFDC,Connection,0XehOC3pr1db4Cb9YRTxcB
+/Explore,DW_SMP,Project,iuDWnB9aTWZhSgLPDOiNYm
+/SYS,INFAGTWD01,AgentGroup,36SeMv8ojk5klHmQmerKWU
+/Explore/DW_SMP,M_CMSU_ACCOUNTS_ORACLE_TO_SFDC,DTEMPLATE,c11TdGpL9GYhvMOEpTFk0R

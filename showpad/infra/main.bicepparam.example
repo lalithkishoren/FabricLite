@@ -1,0 +1,22 @@
+// Example parameter file — copy to main.bicepparam and fill in real values.
+// Never commit main.bicepparam (add to .gitignore — contains secrets).
+//
+// Usage:
+//   az deployment group create -g rg-canon-fabric-poc-dev -f main.bicep -p main.bicepparam
+
+using './main.bicep'
+
+param env = 'dev'
+param nameSuffix = 'canon'
+
+// SFDC (sandbox)
+param sfdcInstanceUrl = 'https://canon--sb.sandbox.my.salesforce.com'
+param sfdcClientId = '<sfdc-connected-app-client-id>'
+param sfdcClientSecret = '<sfdc-connected-app-client-secret>'
+
+// Oracle EBS
+param oracleHost = '<oracle-host>'
+param oraclePort = 1521
+param oracleService = '<oracle-service-name>'
+param oracleUsername = '<oracle-service-account>'
+param oraclePassword = '<oracle-service-account-password>'

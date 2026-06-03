@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+
+# Node / pptxgenjs
+node_modules/
+package-lock.json
+
+# FabricShift web app uploads (session data)
+showpad/web/_uploads/
+
+# Build outputs from the deck builder (regeneratable from build_deck.js)
+# (Keep the pptx in the repo so consumers don't need Node to view it)
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Local environment files
+.env
+.env.*
+*.local
+local.settings.json

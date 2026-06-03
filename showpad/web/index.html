@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FabricShift Lite · Informatica → Fabric Auto-Conversion</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({ startOnLoad: false, theme: "default", flowchart: { useMaxWidth: true } });
+    window.mermaid = mermaid;
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/atom-one-light.min.css">
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    .gradient-header { background: linear-gradient(135deg,#1A237E 0%,#5E35B1 50%,#0078D4 100%); }
+    .drop-active { background: #E3F2FD; border-color: #1976D2; }
+    .severity-high { background:#FFEBEE; border-color:#C62828; color:#B71C1C; }
+    .severity-medium { background:#FFF3E0; border-color:#EF6C00; color:#BF360C; }
+    .severity-low { background:#F3E5F5; border-color:#7B1FA2; color:#311B92; }
+    .code-preview { max-height: 520px; overflow:auto; }
+    pre code.hljs { padding: 1rem; border-radius: 0.5rem; font-size: 12px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen" x-data="app()" x-cloak>
+
+  <!-- Header -->
+  <header class="gradient-header text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-6 py-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-bold flex items-center gap-3">
+            <span class="text-3xl">⚡</span>
+            FabricShift Lite
+          </h1>
+          <p class="text-sm opacity-90 mt-1">Informatica → Microsoft Fabric · auto-conversion accelerator</p>
+        </div>
+        <div class="text-right text-xs opacity-80">
+          <div>Sutherland Global Services</div>
+          <div>Data Engineering &amp; Analytics Practice</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-6">
+
+    <!-- ==================== UPLOAD ZONE ==================== -->
+    <section x-show="!session" class="bg-white rounded-xl shadow p-8">
+      <h2 class="text-xl font-semibold text-slate-800 mb-2">Start: drop an Informatica metadata file</h2>
+      <p class="text-sm text-slate-600 mb-6">PowerCenter <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">.xml</code> or IDMC <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">.DTEMPLATE.zip</code> supported.</p>
+
+      <div
+        @dragover.prevent="dragActive=true"
+        @dragleave.prevent="dragActive=false"
+        @drop.prevent="handleDrop($event)"
+        :class="dragActive ? 'drop-active' : 'bg-slate-50'"
+        class="border-2 border-dashed border-slate-300 rounded-xl p-12 text-center transition-colors cursor-pointer"
+        @click="$refs.fileinput.click()"
+      >
+        <input type="file" accept=".xml,.zip" class="hidden" x-ref="fileinput" @change="handleFile($event.target.files[0])" />
+        <div class="text-5xl mb-4">📁</div>
+        <div class="text-lg font-medium text-slate-700">Drop XML file here, or click to browse</div>
+        <div class="text-sm text-slate-500 mt-2">Sample files:
+          <code class="bg-slate-200 px-2 py-1 rounded text-xs">TAMS_SDE_ORA_CUSTATTRFact.XML</code>
+          <code class="bg-slate-200 px-2 py-1 rounded text-xs ml-1">Test_Custom_Extract_*.XML</code>
+        </div>
+      </div>
+
+      <div x-show="loading" class="mt-6 text-center">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <p class="text-sm text-slate-600 mt-2">Parsing &amp; converting…</p>
+      </div>
+
+      <div x-show="error" class="mt-6 bg-red-50 border border-red-300 text-red-800 rounded-lg p-4">
+        <strong>Error:</strong> <span x-text="error"></span>
+      </div>
+    </section>
+
+    <!-- ==================== RESULTS ==================== -->
+    <div x-show="session" class="space-y-6">
+
+      <!-- Action bar -->
+      <div class="bg-white rounded-xl shadow p-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">📄</span>
+          <div>
+            <div class="font-semibold text-slate-800" x-text="session?.filename"></div>
+            <div class="text-xs text-slate-500">Parsed &amp; converted in &lt; 1 second</div>
+          </div>
+          <span class="ml-4 px-3 py-1 rounded-full text-xs font-semibold"
+                :class="{ 'bg-emerald-100 text-emerald-800': session?.complexity==='Simple',
+                          'bg-amber-100 text-amber-800': session?.complexity==='Medium',
+                          'bg-red-100 text-red-800': session?.complexity==='Complex' }"
+                x-text="`${session?.complexity} tier`"></span>
+        </div>
+        <div class="flex gap-2">
+          <button @click="reset()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm">
+            ↺ New file
+          </button>
+          <button @click="download()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold">
+            ⬇ Download bundle (zip)
+          </button>
+          <button @click="deploy()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-semibold">
+            🚀 Deploy to Fabric
+          </button>
+        </div>
+      </div>
+
+      <!-- Multi-mapping picker — visible only when XML contains more than 1 mapping (typical OBIA SDE+SIL pair) -->
+      <section x-show="session?.mappings_in_file && session.mappings_in_file.length > 1"
+               class="bg-amber-50 border border-amber-300 rounded-xl shadow p-4">
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="flex-1 min-w-[200px]">
+            <div class="text-sm font-semibold text-amber-900">
+              📁 This file contains <span x-text="session?.mappings_in_file?.length"></span> mappings
+            </div>
+            <div class="text-xs text-amber-800 mt-0.5">
+              Typical OBIA pattern — Source-Dependent Extract (SDE) paired with Source-Independent Load (SIL). Click any tag to switch between them; the whole page (diagrams, transformations, residuals, test plan, generated artifacts) updates to that mapping's content.
+            </div>
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <template x-for="(name, idx) in session?.mappings_in_file" :key="idx">
+              <button @click="switchMapping(idx)"
+                      :disabled="switchingMapping || idx === session?.active_mapping_index"
+                      :class="idx === session?.active_mapping_index
+                                ? 'bg-amber-600 text-white border-amber-600 cursor-default'
+                                : 'bg-white text-amber-900 border-amber-300 hover:bg-amber-100'"
+                      class="px-3 py-1.5 rounded border text-xs font-mono font-medium transition-colors">
+                <span x-show="idx === session?.active_mapping_index">▸ </span>
+                <span x-text="name"></span>
+                <span x-show="switchingMapping && idx !== session?.active_mapping_index" class="ml-1 text-xs">…</span>
+              </button>
+            </template>
+          </div>
+        </div>
+      </section>
+
+      <!-- Overview cards -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl shadow p-5">
+          <div class="text-xs uppercase tracking-wider text-slate-500">Source</div>
+          <div class="text-lg font-semibold text-slate-800 mt-1" x-text="session?.overview?.source_name"></div>
+          <div class="text-xs text-slate-600 mt-1">
+            <span x-text="session?.overview?.source_schema"></span> ·
+            <span x-text="`${session?.overview?.source_fields} fields`"></span>
+          </div>
+          <div class="text-xs text-slate-500 mt-2">Connection: <code class="bg-slate-100 px-1.5 py-0.5 rounded" x-text="session?.overview?.source_conn"></code></div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-5">
+          <div class="text-xs uppercase tracking-wider text-slate-500">Target</div>
+          <div class="text-lg font-semibold text-slate-800 mt-1" x-text="session?.overview?.target_name"></div>
+          <div class="text-xs text-slate-600 mt-1"><span x-text="`${session?.overview?.target_fields} fields`"></span></div>
+          <div class="text-xs text-slate-500 mt-2">Connection: <code class="bg-slate-100 px-1.5 py-0.5 rounded" x-text="session?.overview?.target_conn"></code></div>
+          <div class="text-xs text-slate-500 mt-1">Load: <span x-text="session?.overview?.truncate ? 'Truncate + Insert' : 'Append'"></span></div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-5">
+          <div class="text-xs uppercase tracking-wider text-slate-500">Workflow</div>
+          <div class="text-lg font-semibold text-slate-800 mt-1" x-text="session?.overview?.workflow_name"></div>
+          <div class="text-xs text-slate-600 mt-1">Folder: <code class="bg-slate-100 px-1.5 py-0.5 rounded" x-text="session?.overview?.folder"></code></div>
+          <div class="text-xs text-slate-500 mt-2">Schedule: <span x-text="session?.overview?.schedule"></span></div>
+          <div class="text-xs text-slate-500 mt-1" x-show="session?.overview?.variables?.length">
+            Variables: <template x-for="v in session.overview.variables"><code class="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded mr-1" x-text="v"></code></template>
+          </div>
+        </div>
+      </section>
+
+      <!-- Business narrative — auto-generated, grounded in public OBIA/EBS + XML -->
+      <section x-show="session?.narrative" class="bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-200 rounded-xl shadow p-6">
+        <div class="flex items-start justify-between mb-3">
+          <div>
+            <h3 class="font-semibold text-indigo-900 flex items-center gap-2">
+              📖 Business narrative
+              <span class="text-xs bg-white px-2 py-0.5 rounded-full text-indigo-700 font-medium border border-indigo-200">auto-generated</span>
+            </h3>
+            <p class="text-xs text-indigo-700 mt-1" x-text="session?.narrative?.confidence_disclaimer"></p>
+          </div>
+        </div>
+        <div class="prose prose-sm max-w-none text-slate-700 mb-4" x-html="formatMarkdown(session?.narrative?.mapping_summary)"></div>
+
+        <!-- Canon terms glossary -->
+        <div x-show="session?.narrative?.canon_terms_glossary?.length" class="mt-4 bg-amber-50 border border-amber-300 rounded-lg p-3">
+          <div class="text-xs font-semibold text-amber-900 mb-2 flex items-center gap-2">
+            🔬 Canon-specific terms detected (SME validation needed)
+            <span class="text-xs font-normal opacity-80">— these are <em>not</em> guessed; they're flagged for Canon to confirm</span>
+          </div>
+          <div class="space-y-1.5">
+            <template x-for="g in session.narrative.canon_terms_glossary" :key="g.term">
+              <div class="text-xs">
+                <code class="bg-white px-1.5 py-0.5 rounded text-amber-900 font-bold" x-text="g.term"></code>
+                <span class="text-amber-900 ml-1" x-text="g.assumption"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <details class="mt-4">
+          <summary class="text-xs text-indigo-700 cursor-pointer hover:text-indigo-900">📚 Evidence basis — what knowledge did the tool use?</summary>
+          <ul class="mt-2 text-xs text-slate-700 list-disc pl-6 space-y-1">
+            <template x-for="e in session?.narrative?.evidence_basis" :key="e">
+              <li x-text="e"></li>
+            </template>
+          </ul>
+        </details>
+      </section>
+
+      <!-- Detected transformations (rich cards) -->
+      <section class="bg-white rounded-xl shadow p-6">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="font-semibold text-slate-800">Detected transformations</h3>
+          <span class="text-xs text-slate-500" x-text="`${session?.transformations?.length} extracted from Informatica metadata`"></span>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">Each card shows the business purpose, technical details extracted from the XML, and how it will be re-implemented in Fabric.</p>
+        <div class="space-y-3">
+          <template x-for="(t, i) in session.transformations" :key="i">
+            <div class="border border-slate-200 rounded-lg overflow-hidden" x-data="{open: i < 2}">
+              <button @click="open = !open"
+                      class="w-full text-left px-4 py-3 flex items-center justify-between hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="text-slate-400 text-xs w-6" x-text="`#${i+1}`"></span>
+                  <span class="text-sm font-mono font-medium text-slate-800" x-text="t.name"></span>
+                  <span class="text-xs px-2 py-0.5 rounded font-medium"
+                        :class="{ 'bg-blue-100 text-blue-800': t.type==='Source Qualifier',
+                                  'bg-green-100 text-green-800': t.type==='Expression',
+                                  'bg-purple-100 text-purple-800': t.type==='Lookup Procedure',
+                                  'bg-amber-100 text-amber-800': t.type==='Update Strategy',
+                                  'bg-slate-100 text-slate-700': !['Source Qualifier','Expression','Lookup Procedure','Update Strategy'].includes(t.type) }"
+                        x-text="t.type"></span>
+                  <span class="text-xs text-slate-500" x-text="`${t.ports} port${t.ports===1?'':'s'}, ${t.derived} derived`"></span>
+                </div>
+                <span class="text-slate-400 text-xs" x-text="open ? '▾' : '▸'"></span>
+              </button>
+              <div x-show="open" x-transition class="px-4 pb-4 space-y-3 border-t border-slate-200 bg-slate-50/50">
+                <div class="pt-3">
+                  <div class="text-xs uppercase tracking-wider text-slate-500 mb-1">What it does</div>
+                  <p class="text-sm text-slate-700" x-text="t.purpose"></p>
+                </div>
+                <div x-show="t.details?.length">
+                  <div class="text-xs uppercase tracking-wider text-slate-500 mb-1">Details extracted from XML</div>
+                  <ul class="text-sm text-slate-700 list-disc pl-5 space-y-1">
+                    <template x-for="d in t.details" :key="d">
+                      <li><span x-html="formatInline(d)"></span></li>
+                    </template>
+                  </ul>
+                </div>
+                <div x-show="t.key_artifacts?.length">
+                  <div class="text-xs uppercase tracking-wider text-slate-500 mb-1">Key derivations / SQL</div>
+                  <div class="space-y-1.5">
+                    <template x-for="k in t.key_artifacts" :key="k.label">
+                      <div class="bg-white border border-slate-200 rounded p-2">
+                        <code class="text-xs text-slate-500" x-text="k.label"></code>
+                        <pre class="text-xs text-slate-800 mt-1 whitespace-pre-wrap" x-text="k.content"></pre>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+                <div class="bg-purple-50 border border-purple-200 rounded p-3">
+                  <div class="text-xs uppercase tracking-wider text-purple-700 mb-1">→ How it becomes Fabric</div>
+                  <p class="text-sm text-purple-900" x-text="t.fabric_translation"></p>
+                </div>
+
+                <!-- Business narrative (auto-generated) — known / inferred / flagged -->
+                <template x-if="narrativeFor(t.name)">
+                  <div class="bg-indigo-50 border border-indigo-200 rounded p-3 space-y-2">
+                    <div class="text-xs uppercase tracking-wider text-indigo-700 flex items-center gap-2">
+                      📖 Business narrative
+                      <span class="text-xs font-normal opacity-70">auto-generated · evidence-cited</span>
+                    </div>
+                    <div x-show="narrativeFor(t.name).known?.length">
+                      <div class="text-xs font-semibold text-emerald-800 mb-1">✓ Known with high confidence (public OBIA/EBS)</div>
+                      <ul class="text-xs text-slate-800 list-disc pl-5 space-y-1">
+                        <template x-for="k in narrativeFor(t.name).known" :key="k">
+                          <li><span x-html="formatInline(k)"></span></li>
+                        </template>
+                      </ul>
+                    </div>
+                    <div x-show="narrativeFor(t.name).inferred?.length">
+                      <div class="text-xs font-semibold text-blue-800 mb-1">≈ Inferred from naming / SQL evidence</div>
+                      <ul class="text-xs text-slate-800 list-disc pl-5 space-y-1">
+                        <template x-for="i in narrativeFor(t.name).inferred" :key="i">
+                          <li><span x-html="formatInline(i)"></span></li>
+                        </template>
+                      </ul>
+                    </div>
+                    <div x-show="narrativeFor(t.name).flagged?.length">
+                      <div class="text-xs font-semibold text-amber-800 mb-1">🔬 Canon-specific / SME validation needed</div>
+                      <ul class="text-xs text-slate-800 list-disc pl-5 space-y-1">
+                        <template x-for="f in narrativeFor(t.name).flagged" :key="f">
+                          <li><span x-html="formatInline(f)"></span></li>
+                        </template>
+                      </ul>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </template>
+        </div>
+      </section>
+
+      <!-- Pipeline diagrams: current vs future -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Current Informatica pipeline -->
+        <div class="bg-white rounded-xl shadow p-6">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="font-semibold text-slate-800">Current — Informatica pipeline</h3>
+            <span class="text-xs px-2 py-0.5 rounded bg-orange-100 text-orange-800 font-medium">SOURCE</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">As extracted from the PowerCenter XML.</p>
+          <div class="bg-slate-50 rounded-lg p-4 overflow-x-auto" style="min-height: 200px">
+            <div x-show="!session?.diagram_error" class="mermaid" x-html="session?.diagram_svg"></div>
+            <div x-show="session?.diagram_error" class="text-sm">
+              <div class="bg-red-50 border border-red-300 text-red-800 rounded p-3 mb-3">
+                <strong>Diagram render error:</strong> <span x-text="session?.diagram_error"></span>
+                <div class="text-xs mt-2 opacity-80">Paste raw Mermaid into <a href="https://mermaid.live" class="underline" target="_blank">mermaid.live</a>.</div>
+              </div>
+              <pre class="bg-white border border-slate-200 rounded p-3 text-xs overflow-x-auto" x-text="session?.diagram"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Future Fabric redesign -->
+        <div class="bg-white rounded-xl shadow p-6">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="font-semibold text-slate-800">Future — Fabric redesign</h3>
+            <span class="text-xs px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-medium">TARGET</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">How this mapping will be re-implemented in the Fabric environment.</p>
+          <div class="bg-slate-50 rounded-lg p-4 overflow-x-auto" style="min-height: 200px">
+            <div x-show="!session?.fabric_diagram_error" class="mermaid" x-html="session?.fabric_diagram_svg"></div>
+            <div x-show="session?.fabric_diagram_error" class="text-sm">
+              <div class="bg-red-50 border border-red-300 text-red-800 rounded p-3 mb-3">
+                <strong>Diagram render error:</strong> <span x-text="session?.fabric_diagram_error"></span>
+              </div>
+              <pre class="bg-white border border-slate-200 rounded p-3 text-xs overflow-x-auto" x-text="session?.fabric_diagram"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Engineer review panel -->
+      <section x-show="session?.residuals?.length" class="bg-white rounded-xl shadow p-6">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="font-semibold text-slate-800">
+            ⚠️ Engineer review — <span x-text="session?.residuals?.length"></span> item(s)
+          </h3>
+          <span class="text-xs text-slate-500">Context-aware recommendations · human-in-the-loop deliberation required</span>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">For each residual the tool reads the mapping context (cadence, fact/dim, queue-driven) and recommends a default — but <strong>the engineer makes the call</strong>. High-severity decisions require a rationale; overriding the recommendation requires approver sign-off. All decisions are persisted into the generated notebook header as an audit trail.</p>
+
+        <!-- Engineer / Approver identity -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 p-3 bg-slate-50 border border-slate-200 rounded-lg">
+          <div>
+            <label class="text-xs uppercase tracking-wider text-slate-500 block mb-1">Engineer (you)</label>
+            <input type="text" x-model="engineer" placeholder="Your name"
+                   class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="text-xs uppercase tracking-wider text-slate-500 block mb-1">
+              Approver (required when overriding any high-severity recommendation)
+            </label>
+            <input type="text" x-model="approver" placeholder="Architect / lead name"
+                   class="w-full text-sm px-3 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+        <div class="space-y-3">
+          <template x-for="r in session.residuals" :key="r.id">
+            <div class="border rounded-lg p-4"
+                 :class="{ 'severity-high': r.severity==='high', 'severity-medium': r.severity==='medium', 'severity-low': r.severity==='low' }">
+              <div class="flex items-start justify-between mb-2">
+                <div>
+                  <div class="font-semibold text-sm" x-text="r.issue"></div>
+                  <div class="text-xs opacity-80 mt-1">
+                    In: <code class="bg-white/40 px-1.5 py-0.5 rounded" x-text="r.transformation"></code>
+                    <span x-show="r.requires_approval" class="ml-2 px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-xs font-medium">approval required</span>
+                  </div>
+                </div>
+                <span class="text-xs font-medium uppercase opacity-70" x-text="r.severity"></span>
+              </div>
+              <div class="text-sm mt-2" x-text="r.question"></div>
+
+              <!-- Context-aware recommendation callout -->
+              <div x-show="r.recommendation_rationale" class="mt-3 bg-white/60 border border-white/80 rounded p-2.5 text-xs">
+                <div class="font-semibold mb-0.5">🎯 Tool's context-aware recommendation: <code class="bg-white/80 px-1 rounded" x-text="r.default"></code></div>
+                <div class="opacity-80" x-text="r.recommendation_rationale"></div>
+              </div>
+
+              <div class="mt-3 space-y-1.5">
+                <template x-for="opt in r.options" :key="opt.value">
+                  <label class="flex items-center text-sm cursor-pointer hover:bg-white/30 px-2 py-1 rounded">
+                    <input type="radio" :name="r.id" :value="opt.value"
+                           :checked="(choices[r.id] || r.default) === opt.value"
+                           @change="choices[r.id] = opt.value"
+                           class="mr-2" />
+                    <span x-text="opt.label"></span>
+                    <span x-show="opt.value === r.default" class="ml-2 text-xs bg-white/60 px-1.5 py-0.5 rounded">tool recommends</span>
+                    <span x-show="(choices[r.id] || r.default) === opt.value && opt.value !== r.default"
+                          class="ml-2 text-xs bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded font-medium">
+                      override — needs approver
+                    </span>
+                  </label>
+                </template>
+              </div>
+
+              <!-- Rationale capture -->
+              <div class="mt-3">
+                <label class="text-xs uppercase tracking-wider opacity-70 block mb-1">
+                  Engineer's rationale
+                  <span x-show="r.requires_approval" class="ml-1 text-red-700 font-medium">(required)</span>
+                </label>
+                <textarea x-model="rationales[r.id]" rows="2"
+                          placeholder="Why this choice for this mapping? Cite the business / technical reason."
+                          class="w-full text-sm px-2 py-1.5 border border-white/80 rounded bg-white/70 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between gap-3 pt-4 border-t border-slate-200">
+          <div class="text-xs text-slate-500" x-show="regenerateMessage" x-text="regenerateMessage"></div>
+          <div class="flex gap-2 ml-auto">
+            <button @click="resetChoices()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-sm">
+              Reset to defaults
+            </button>
+            <button @click="regenerate()" :disabled="regenerating"
+                    class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded text-sm font-semibold">
+              <span x-show="!regenerating">🔁 Apply &amp; regenerate</span>
+              <span x-show="regenerating">Regenerating…</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Testing & Validation Strategy -->
+      <section x-show="session?.test_strategy?.length" class="bg-white rounded-xl shadow p-6">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="font-semibold text-slate-800">🧪 Testing &amp; validation strategy</h3>
+          <span class="text-xs text-slate-500" x-text="`${session?.test_strategy?.length} test tier${session?.test_strategy?.length===1?'':'s'} · auto-derived from target schema`"></span>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">Defines what must be true for this mapping's Fabric output to be accepted. Each tier has a pass criterion — no opinion-based testing. Auto-generated reconciliation SQL is in the <strong>Recon SQL</strong> tab below.</p>
+        <div class="space-y-3">
+          <template x-for="t in session.test_strategy" :key="t.tier">
+            <div class="border border-slate-200 rounded-lg overflow-hidden" x-data="{open: false}">
+              <button @click="open = !open" class="w-full text-left px-4 py-3 flex items-center justify-between hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded" x-text="`T${t.tier}`"></span>
+                  <span class="text-sm font-medium text-slate-800" x-text="t.name"></span>
+                  <span class="text-xs text-slate-500" x-text="t.scope"></span>
+                  <span class="text-xs px-2 py-0.5 rounded font-medium"
+                        :class="t.automated ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                        x-text="t.automated ? '🤖 automated' : '👤 manual / SME'"></span>
+                </div>
+                <span class="text-slate-400 text-xs" x-text="open ? '▾' : '▸'"></span>
+              </button>
+              <div x-show="open" x-transition class="px-4 pb-4 space-y-3 border-t border-slate-200 bg-slate-50/50">
+                <div class="pt-3">
+                  <div class="text-xs uppercase tracking-wider text-slate-500 mb-1">What</div>
+                  <p class="text-sm text-slate-700" x-text="t.what"></p>
+                </div>
+                <div>
+                  <div class="text-xs uppercase tracking-wider text-slate-500 mb-1">Checks</div>
+                  <ul class="text-sm text-slate-700 list-disc pl-5 space-y-1">
+                    <template x-for="c in t.checks" :key="c">
+                      <li><span x-html="formatInline(c)"></span></li>
+                    </template>
+                  </ul>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded p-3">
+                  <div class="text-xs uppercase tracking-wider text-emerald-700 mb-1">Pass criterion</div>
+                  <p class="text-sm text-emerald-900" x-text="t.pass"></p>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </section>
+
+      <!-- Generated artifacts -->
+      <section class="bg-white rounded-xl shadow">
+        <div class="border-b border-slate-200 px-6 pt-4">
+          <h3 class="font-semibold text-slate-800 mb-3">Generated Fabric artifacts</h3>
+          <div class="flex gap-1">
+            <template x-for="t in tabs" :key="t.key">
+              <button x-show="!t.idmcOnly || session?.is_idmc"
+                      @click="activeTab=t.key; loadArtifact(t.key)"
+                      :class="activeTab===t.key ? 'bg-blue-600 text-white' : (t.idmcOnly ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-slate-100 text-slate-700 hover:bg-slate-200')"
+                      class="px-4 py-2 rounded-t-lg text-sm font-medium transition-colors">
+                <span x-text="t.icon"></span> <span x-text="t.label"></span>
+              </button>
+            </template>
+          </div>
+        </div>
+        <div class="p-6">
+          <div x-show="!artifact && !artifactLoading" class="text-sm text-slate-500 text-center py-8">
+            Select a tab above to preview the generated artifact.
+          </div>
+          <div x-show="artifactLoading" class="text-center py-8">
+            <div class="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+          </div>
+          <div x-show="artifact && !artifactLoading">
+            <div class="text-xs text-slate-500 mb-2">
+              File: <code class="bg-slate-100 px-1.5 py-0.5 rounded" x-text="artifact?.filename"></code>
+            </div>
+            <pre class="code-preview"><code :class="`language-${artifact?.preview_language || artifact?.language || 'plaintext'}`" x-text="artifact?.preview_content || artifact?.content"></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Deploy result -->
+      <section x-show="deployResult" class="bg-amber-50 border border-amber-300 rounded-xl p-4">
+        <div class="font-semibold text-amber-900 mb-1">🚀 Deploy</div>
+        <pre class="text-xs text-amber-800" x-text="deployResult"></pre>
+      </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-slate-500 mt-12 pb-8">
+      FabricShift Lite · MVP showpad ·
+      <a href="/api/health" class="hover:text-blue-600">health</a> ·
+      <a href="/docs" class="hover:text-blue-600">API</a>
+    </footer>
+
+  </main>
+
+  <script>
+    function app() {
+      return {
+        dragActive: false,
+        loading: false,
+        error: null,
+        session: null,
+        activeTab: null,
+        artifact: null,
+        artifactLoading: false,
+        deployResult: null,
+        choices: {},
+        rationales: {},
+        engineer: "",
+        approver: "",
+        regenerating: false,
+        regenerateMessage: "",
+        switchingMapping: false,
+        tabs: [
+          { key: "notebook",     label: "Main Notebook",        icon: "📓" },
+          { key: "pipeline",     label: "ADF Pipeline",         icon: "⚙️" },
+          { key: "function_app", label: "Function App",         icon: "⚡", idmcOnly: true },
+          { key: "ddl",          label: "Warehouse DDL",        icon: "🗄️" },
+          { key: "test_runner",  label: "Test Runner Notebook", icon: "🧪" },
+          { key: "recon_ddl",    label: "Recon Results DDL",    icon: "📊" },
+          { key: "test_plan",    label: "Test Plan (doc)",      icon: "📝" },
+          { key: "recon_sql",    label: "Recon SQL (manual)",   icon: "✅" },
+          { key: "report",       label: "Conversion Report",    icon: "📋" },
+        ],
+
+        async handleDrop(e) {
+          this.dragActive = false;
+          const f = e.dataTransfer?.files?.[0];
+          if (f) this.handleFile(f);
+        },
+
+        async handleFile(file) {
+          if (!file) return;
+          this.error = null;
+          this.loading = true;
+          const fd = new FormData();
+          fd.append("file", file);
+          try {
+            const res = await fetch("/api/upload", { method: "POST", body: fd });
+            if (!res.ok) {
+              const err = await res.json().catch(() => ({ detail: res.statusText }));
+              throw new Error(err.detail || "Upload failed");
+            }
+            const data = await res.json();
+            // Render BOTH diagrams (current Informatica + future Fabric).
+            // Capture errors per-diagram so one bad render doesn't blank the
+            // other.
+            await this.renderDiagram(data, "diagram", `d_${data.sid}`);
+            await this.renderDiagram(data, "fabric_diagram", `f_${data.sid}`);
+            this.session = data;
+            this.activeTab = "notebook";
+            await this.loadArtifact("notebook");
+          } catch (e) {
+            this.error = e.message || String(e);
+          } finally {
+            this.loading = false;
+          }
+        },
+
+        async loadArtifact(kind) {
+          if (!this.session) return;
+          this.artifactLoading = true;
+          this.artifact = null;
+          try {
+            const res = await fetch(`/api/artifact/${this.session.sid}/${kind}`);
+            const data = await res.json();
+            this.artifact = data;
+            // Re-run highlight on next tick
+            this.$nextTick(() => {
+              document.querySelectorAll("pre code").forEach(el => window.hljs?.highlightElement(el));
+            });
+          } catch (e) {
+            this.error = e.message;
+          } finally {
+            this.artifactLoading = false;
+          }
+        },
+
+        async download() {
+          if (!this.session) return;
+          window.location.href = `/api/download/${this.session.sid}`;
+        },
+
+        async deploy() {
+          if (!this.session) return;
+          const res = await fetch(`/api/deploy/${this.session.sid}`, { method: "POST" });
+          const data = await res.json();
+          this.deployResult = JSON.stringify(data, null, 2);
+        },
+
+        reset() {
+          this.session = null;
+          this.artifact = null;
+          this.activeTab = null;
+          this.deployResult = null;
+          this.error = null;
+          this.choices = {};
+          this.rationales = {};
+          this.engineer = "";
+          this.approver = "";
+          this.regenerateMessage = "";
+        },
+
+        resetChoices() {
+          const defaults = {};
+          (this.session?.residuals || []).forEach(r => { defaults[r.id] = r.default; });
+          this.choices = defaults;
+          this.rationales = {};
+          this.regenerateMessage = "Choices reset to tool recommendations. Rationale fields cleared.";
+        },
+
+        async regenerate() {
+          if (!this.session) return;
+          this.regenerating = true;
+          this.regenerateMessage = "";
+          try {
+            const effectiveChoices = {};
+            const effectiveRationales = {};
+            (this.session.residuals || []).forEach(r => {
+              effectiveChoices[r.id] = this.choices[r.id] || r.default;
+              if (this.rationales[r.id]) {
+                effectiveRationales[r.id] = this.rationales[r.id];
+              }
+            });
+            const res = await fetch(`/api/regenerate/${this.session.sid}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                choices: effectiveChoices,
+                rationales: effectiveRationales,
+                engineer: this.engineer,
+                approver: this.approver,
+              }),
+            });
+            if (!res.ok) {
+              const err = await res.json().catch(() => ({ detail: res.statusText }));
+              throw new Error(err.detail || "Regenerate failed");
+            }
+            const data = await res.json();
+            this.regenerateMessage = `✓ ${data.applied_choices.length} choice(s) applied by ${data.engineer || 'engineer'}${data.approver ? ', approved by ' + data.approver : ''}. Audit trail embedded in notebook header.`;
+            if (this.activeTab) {
+              await this.loadArtifact(this.activeTab);
+            }
+          } catch (e) {
+            this.regenerateMessage = "✗ " + (e.message || String(e));
+          } finally {
+            this.regenerating = false;
+          }
+        },
+
+        async switchMapping(idx) {
+          if (!this.session) return;
+          if (idx === this.session.active_mapping_index) return;  // already on it
+          this.switchingMapping = true;
+          this.regenerateMessage = "";
+          this.error = null;
+          try {
+            const res = await fetch(`/api/switch_mapping/${this.session.sid}/${idx}`, {
+              method: "POST",
+            });
+            if (!res.ok) {
+              const err = await res.json().catch(() => ({ detail: res.statusText }));
+              throw new Error(err.detail || "Switch failed");
+            }
+            const data = await res.json();
+            // Merge new mapping data into session (preserving sid + filename + mappings_in_file)
+            const preserved = {
+              sid: this.session.sid,
+              filename: this.session.filename,
+              mappings_in_file: this.session.mappings_in_file,
+            };
+            this.session = { ...preserved, ...data };
+            // Re-render both diagrams against new content (unique id per switch to bust mermaid cache)
+            const stamp = Date.now();
+            await this.renderDiagram(this.session, "diagram",         `d_${this.session.sid}_${idx}_${stamp}`);
+            await this.renderDiagram(this.session, "fabric_diagram",  `f_${this.session.sid}_${idx}_${stamp}`);
+            // Reload visible artifact for the new mapping
+            if (this.activeTab) {
+              await this.loadArtifact(this.activeTab);
+            }
+            // Reset per-mapping HITL state — the new mapping has its own residuals
+            this.choices = {};
+            this.rationales = {};
+            this.regenerateMessage = `✓ Switched to mapping: ${this.session.overview.mapping_name}`;
+          } catch (e) {
+            this.error = e.message || String(e);
+          } finally {
+            this.switchingMapping = false;
+          }
+        },
+
+        async renderDiagram(data, key, idPrefix) {
+          try {
+            const { svg } = await window.mermaid.render(idPrefix, data[key]);
+            data[`${key}_svg`] = svg;
+            data[`${key}_error`] = null;
+          } catch (e) {
+            console.error(`Mermaid render failed (${key}):`, e);
+            data[`${key}_svg`] = null;
+            data[`${key}_error`] = (e && e.message) || String(e);
+          }
+        },
+
+        // Look up the per-transformation narrative by name (returns null if missing).
+        narrativeFor(name) {
+          const list = this.session?.narrative?.transformation_narratives || [];
+          return list.find(n => n.transformation === name) || null;
+        },
+
+        // Tiny markdown-to-HTML for the mapping-summary block (bold + paragraphs + inline code).
+        formatMarkdown(text) {
+          if (!text) return "";
+          const escapeHtml = (s) => String(s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+          // Split into paragraphs on blank lines
+          const paragraphs = text.split(/\n\n+/).map(p => p.trim()).filter(Boolean);
+          return paragraphs.map(p => {
+            let html = escapeHtml(p);
+            html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/`([^`]+)`/g, '<code class="bg-white/60 px-1 py-0.5 rounded text-xs font-mono">$1</code>');
+            return `<p>${html}</p>`;
+          }).join("");
+        },
+
+        // Inline `code` formatter for the details bullets.
+        formatInline(text) {
+          if (!text) return "";
+          // Escape HTML, then turn `...` into <code>
+          const esc = String(text)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+          return esc.replace(/`([^`]+)`/g, '<code class="bg-slate-200 px-1 py-0.5 rounded text-xs">$1</code>');
+        },
+      };
+    }
+  </script>
+
+</body>
+</html>

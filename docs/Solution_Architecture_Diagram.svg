@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" font-family="'Segoe UI', Roboto, -apple-system, sans-serif">
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#424242"/>
+    </marker>
+    <marker id="arrow-dotted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5E35B1"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+      <feOffset dx="0" dy="2"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.18"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- ========== REUSABLE PRODUCT ICONS ========== -->
+
+    <!-- Oracle: red ring with O -->
+    <g id="icon-oracle">
+      <ellipse cx="0" cy="0" rx="13" ry="9" fill="none" stroke="#C74634" stroke-width="3.5"/>
+    </g>
+
+    <!-- SHIR: server rack (3 stacked rectangles with status dots) -->
+    <g id="icon-shir">
+      <rect x="-12" y="-12" width="24" height="6" rx="1" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+      <circle cx="-8" cy="-9" r="1.2" fill="#4CAF50"/>
+      <rect x="-12" y="-4" width="24" height="6" rx="1" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+      <circle cx="-8" cy="-1" r="1.2" fill="#4CAF50"/>
+      <rect x="-12" y="4" width="24" height="6" rx="1" fill="#FFFFFF" stroke="#546E7A" stroke-width="1.5"/>
+      <circle cx="-8" cy="7" r="1.2" fill="#4CAF50"/>
+    </g>
+
+    <!-- Azure Data Factory: gear with arrows -->
+    <g id="icon-adf">
+      <circle cx="0" cy="0" r="12" fill="#0078D4"/>
+      <circle cx="0" cy="0" r="5" fill="#FFFFFF"/>
+      <g fill="#FFFFFF">
+        <rect x="-1.5" y="-13" width="3" height="4"/>
+        <rect x="-1.5" y="9" width="3" height="4"/>
+        <rect x="-13" y="-1.5" width="4" height="3"/>
+        <rect x="9" y="-1.5" width="4" height="3"/>
+      </g>
+    </g>
+
+    <!-- Microsoft Fabric: 4 hexagons in brand colors (stylised) -->
+    <g id="icon-fabric">
+      <polygon points="-6,-8 0,-11 6,-8 6,-2 0,1 -6,-2" fill="#0078D4"/>
+      <polygon points="6,-8 12,-11 18,-8 18,-2 12,1 6,-2" fill="#00BCF2"/>
+      <polygon points="-6,2 0,-1 6,2 6,8 0,11 -6,8" fill="#7B1FA2"/>
+      <polygon points="6,2 12,-1 18,2 18,8 12,11 6,8" fill="#FF8C00"/>
+    </g>
+
+    <!-- Lakehouse: house over waves -->
+    <g id="icon-lakehouse">
+      <polygon points="-10,-2 0,-12 10,-2 8,-2 8,6 -8,6 -8,-2" fill="#0078D4"/>
+      <rect x="-3" y="0" width="6" height="6" fill="#FFFFFF"/>
+      <path d="M -12 9 Q -8 7 -4 9 T 4 9 T 12 9" fill="none" stroke="#00BCF2" stroke-width="1.8"/>
+      <path d="M -12 13 Q -8 11 -4 13 T 4 13 T 12 13" fill="none" stroke="#00BCF2" stroke-width="1.8"/>
+    </g>
+
+    <!-- Fabric Warehouse: stacked database cylinders -->
+    <g id="icon-warehouse">
+      <ellipse cx="0" cy="-10" rx="11" ry="3" fill="#7B1FA2"/>
+      <path d="M -11 -10 L -11 -4 Q 0 -1 11 -4 L 11 -10" fill="#7B1FA2"/>
+      <ellipse cx="0" cy="-4" rx="11" ry="3" fill="#9C27B0"/>
+      <path d="M -11 -4 L -11 2 Q 0 5 11 2 L 11 -4" fill="#9C27B0"/>
+      <ellipse cx="0" cy="2" rx="11" ry="3" fill="#AB47BC"/>
+      <path d="M -11 2 L -11 8 Q 0 11 11 8 L 11 2" fill="#AB47BC"/>
+      <ellipse cx="0" cy="8" rx="11" ry="3" fill="#FFFFFF" stroke="#7B1FA2" stroke-width="0.5"/>
+    </g>
+
+    <!-- Azure Function: lightning bolt -->
+    <g id="icon-function">
+      <polygon points="-2,-13 -8,2 -2,2 -4,13 8,-3 2,-3 6,-13" fill="#FFB900" stroke="#F57F17" stroke-width="1"/>
+    </g>
+
+    <!-- Salesforce: cloud -->
+    <g id="icon-sfdc">
+      <path d="M -14 4 Q -16 -2 -10 -4 Q -8 -10 -2 -10 Q 2 -14 8 -10 Q 14 -10 14 -2 Q 18 0 16 6 Q 14 10 8 8 L -8 8 Q -14 10 -14 4 Z" fill="#00A1E0" stroke="#0288D1" stroke-width="1"/>
+    </g>
+
+    <!-- Sutherland (generic accelerator module): cog -->
+    <g id="icon-accel">
+      <circle cx="0" cy="0" r="7" fill="#5E35B1"/>
+      <circle cx="0" cy="0" r="2.5" fill="#FFFFFF"/>
+      <g fill="#5E35B1">
+        <rect x="-1" y="-10" width="2" height="3"/>
+        <rect x="-1" y="7" width="2" height="3"/>
+        <rect x="-10" y="-1" width="3" height="2"/>
+        <rect x="7" y="-1" width="3" height="2"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- ===================== TITLE ===================== -->
+  <text x="700" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#1A237E">
+    Microsoft Fabric — Informatica Modernisation POC
+  </text>
+  <text x="700" y="58" text-anchor="middle" font-size="14" fill="#546E7A">
+    Solution Architecture · Canon Medical Systems USA × Sutherland Global Services
+  </text>
+
+  <!-- ===================== CANON ON-PREMISES ZONE ===================== -->
+  <rect x="20" y="85" width="320" height="620" rx="10" fill="#FFF3E0" stroke="#E64A19" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="180" y="110" text-anchor="middle" font-size="13" font-weight="700" fill="#BF360C" letter-spacing="1.5">
+    CANON — ON-PREMISES
+  </text>
+
+  <!-- Oracle EBS -->
+  <rect x="40" y="130" width="280" height="180" rx="8" fill="#FFFFFF" stroke="#E64A19" stroke-width="2" filter="url(#shadow)"/>
+  <use href="#icon-oracle" x="65" y="158"/>
+  <text x="195" y="155" text-anchor="middle" font-size="14" font-weight="700" fill="#BF360C">Oracle EBS R12.1.1</text>
+  <line x1="60" y1="175" x2="300" y2="175" stroke="#FFCCBC" stroke-width="1"/>
+  <text x="180" y="196" text-anchor="middle" font-size="11" fill="#424242">Core ERP — HZ_*, OE_*, AR_*,</text>
+  <text x="180" y="212" text-anchor="middle" font-size="11" fill="#424242">INV_*, GL_*, custom XX_*</text>
+  <text x="180" y="236" text-anchor="middle" font-size="11" fill="#424242" font-style="italic">Custom views: TAMS_QV_CUST_INFO,</text>
+  <text x="180" y="252" text-anchor="middle" font-size="11" fill="#424242" font-style="italic">XX_OIC_RVP_DB_QLIK_V, ...</text>
+  <text x="180" y="276" text-anchor="middle" font-size="11" fill="#424242">PL/SQL packages</text>
+  <text x="180" y="292" text-anchor="middle" font-size="11" fill="#424242">Queue: XX_TAMS_TERRITORY_UPDATES</text>
+
+  <!-- Oracle DW -->
+  <rect x="40" y="330" width="280" height="170" rx="8" fill="#FFFFFF" stroke="#E64A19" stroke-width="2" filter="url(#shadow)"/>
+  <use href="#icon-oracle" x="65" y="358"/>
+  <text x="195" y="356" text-anchor="middle" font-size="14" font-weight="700" fill="#BF360C">Oracle DW (current)</text>
+  <text x="180" y="374" text-anchor="middle" font-size="10" fill="#757575" font-style="italic">read-only during POC</text>
+  <line x1="60" y1="385" x2="300" y2="385" stroke="#FFCCBC" stroke-width="1"/>
+  <text x="180" y="406" text-anchor="middle" font-size="11" fill="#424242">OBIA conformed dims: W_*_D</text>
+  <text x="180" y="424" text-anchor="middle" font-size="11" fill="#424242">Conformed facts: F_*</text>
+  <text x="180" y="442" text-anchor="middle" font-size="11" fill="#424242">Staging: FS_*, WC_*_S</text>
+  <text x="180" y="470" text-anchor="middle" font-size="10" fill="#757575" font-style="italic">Retirement plan in D-07</text>
+
+  <!-- SHIR VM -->
+  <rect x="40" y="540" width="280" height="120" rx="8" fill="#FFFFFF" stroke="#E64A19" stroke-width="2" filter="url(#shadow)"/>
+  <use href="#icon-shir" x="68" y="572"/>
+  <text x="200" y="570" text-anchor="middle" font-size="14" font-weight="700" fill="#BF360C">SHIR</text>
+  <text x="200" y="588" text-anchor="middle" font-size="11" fill="#424242">Self-Hosted Integration Runtime</text>
+  <line x1="60" y1="602" x2="300" y2="602" stroke="#FFCCBC" stroke-width="1"/>
+  <text x="180" y="624" text-anchor="middle" font-size="11" fill="#424242">Windows VM · JDBC to Oracle</text>
+  <text x="180" y="642" text-anchor="middle" font-size="10" fill="#757575" font-style="italic">Mirroring evaluated for production</text>
+
+  <!-- EBS → SHIR -->
+  <line x1="180" y1="310" x2="180" y2="540" stroke="#424242" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="220" y1="500" x2="220" y2="540" stroke="#424242" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ===================== AZURE / FABRIC ZONE ===================== -->
+  <rect x="380" y="85" width="600" height="700" rx="10" fill="#E3F2FD" stroke="#1976D2" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <use href="#icon-fabric" x="630" y="103"/>
+  <text x="690" y="110" text-anchor="middle" font-size="13" font-weight="700" fill="#0D47A1" letter-spacing="1.5">
+    AZURE / MICROSOFT FABRIC
+  </text>
+
+  <!-- ADF Orchestrator -->
+  <rect x="400" y="130" width="560" height="130" rx="8" fill="#FFFFFF" stroke="#1976D2" stroke-width="2.5" filter="url(#shadow)"/>
+  <use href="#icon-adf" x="430" y="160"/>
+  <text x="695" y="155" text-anchor="middle" font-size="15" font-weight="700" fill="#0D47A1">Azure Data Factory</text>
+  <text x="695" y="173" text-anchor="middle" font-size="11" fill="#546E7A" font-style="italic">Orchestrator — all 6 pipelines + master</text>
+  <line x1="420" y1="186" x2="940" y2="186" stroke="#BBDEFB" stroke-width="1"/>
+  <rect x="420" y="200" width="110" height="36" rx="18" fill="#E3F2FD" stroke="#1976D2" stroke-width="1"/>
+  <text x="475" y="217" text-anchor="middle" font-size="10" fill="#0D47A1">Daily trigger</text>
+  <text x="475" y="229" text-anchor="middle" font-size="9" fill="#0D47A1">PowerCenter #1, #2</text>
+  <rect x="540" y="200" width="110" height="36" rx="18" fill="#E3F2FD" stroke="#1976D2" stroke-width="1"/>
+  <text x="595" y="217" text-anchor="middle" font-size="10" fill="#0D47A1">6-hourly</text>
+  <text x="595" y="229" text-anchor="middle" font-size="9" fill="#0D47A1">PowerCenter #3</text>
+  <rect x="660" y="200" width="110" height="36" rx="18" fill="#E3F2FD" stroke="#1976D2" stroke-width="1"/>
+  <text x="715" y="217" text-anchor="middle" font-size="10" fill="#0D47A1">On-demand</text>
+  <text x="715" y="229" text-anchor="middle" font-size="9" fill="#0D47A1">PowerCenter #4</text>
+  <rect x="780" y="200" width="160" height="36" rx="18" fill="#E3F2FD" stroke="#1976D2" stroke-width="1"/>
+  <text x="860" y="217" text-anchor="middle" font-size="10" fill="#0D47A1">5-min tumbling window</text>
+  <text x="860" y="229" text-anchor="middle" font-size="9" fill="#0D47A1">IDMC #5, #6</text>
+
+  <!-- Lakehouse Bronze -->
+  <rect x="400" y="290" width="260" height="150" rx="8" fill="#FFFFFF" stroke="#1976D2" stroke-width="2" filter="url(#shadow)"/>
+  <use href="#icon-lakehouse" x="428" y="320"/>
+  <text x="545" y="316" text-anchor="middle" font-size="14" font-weight="700" fill="#0D47A1">Lakehouse (Bronze)</text>
+  <text x="545" y="332" text-anchor="middle" font-size="11" fill="#546E7A" font-style="italic">OneLake Delta</text>
+  <line x1="420" y1="345" x2="640" y2="345" stroke="#BBDEFB" stroke-width="1"/>
+  <text x="530" y="368" text-anchor="middle" font-size="11" fill="#424242">Raw EBS source landings</text>
+  <text x="530" y="386" text-anchor="middle" font-size="11" fill="#424242">OBIA dim cross-DB reads</text>
+  <text x="530" y="404" text-anchor="middle" font-size="11" fill="#424242">7-day queue-event audit log</text>
+  <text x="530" y="426" text-anchor="middle" font-size="10" fill="#757575" font-style="italic">Reconciliation evidence store</text>
+
+  <!-- Azure Function -->
+  <rect x="690" y="290" width="270" height="150" rx="8" fill="#FFFFFF" stroke="#1976D2" stroke-width="2" filter="url(#shadow)"/>
+  <use href="#icon-function" x="720" y="320"/>
+  <text x="835" y="316" text-anchor="middle" font-size="14" font-weight="700" fill="#0D47A1">Azure Function</text>
+  <text x="835" y="332" text-anchor="middle" font-size="11" fill="#546E7A" font-style="italic">IDMC SFDC writer</text>
+  <line x1="710" y1="345" x2="940" y2="345" stroke="#BBDEFB" stroke-width="1"/>
+  <text x="825" y="368" text-anchor="middle" font-size="11" fill="#424242">Upsert / Update on</text>
+  <text x="825" y="386" text-anchor="middle" font-size="11" fill="#424242" font-weight="600">External_ID__c</text>
+  <text x="825" y="408" text-anchor="middle" font-size="11" fill="#424242">Per-row error capture</text>
+  <text x="825" y="428" text-anchor="middle" font-size="10" fill="#757575" font-style="italic">Idempotent by design</text>
+
+  <!-- Fabric Warehouse -->
+  <rect x="400" y="475" width="560" height="195" rx="8" fill="#FFFFFF" stroke="#1976D2" stroke-width="2.5" filter="url(#shadow)"/>
+  <use href="#icon-warehouse" x="430" y="510"/>
+  <text x="695" y="501" text-anchor="middle" font-size="15" font-weight="700" fill="#0D47A1">Fabric Warehouse (Gold)</text>
+  <text x="695" y="518" text-anchor="middle" font-size="11" fill="#546E7A" font-style="italic">Synapse-style T-SQL tables · Schemas preserved from Oracle DW</text>
+  <line x1="420" y1="531" x2="940" y2="531" stroke="#BBDEFB" stroke-width="1"/>
+  <text x="680" y="553" text-anchor="middle" font-size="12" font-weight="600" fill="#424242">Target tables (6 mappings)</text>
+  <g font-size="10" fill="#0D47A1">
+    <rect x="420" y="564" width="160" height="22" rx="3" fill="#E3F2FD" stroke="#1976D2" stroke-width="1"/>
+    <text x="500" y="579" text-anchor="middle">WC_XX_OIC_RVP_DB_QLIK_V</text>
+    <rect x="590" y="564" width="160" height="22" rx="3" fill="#E3F2FD" stroke="#1976D2" stroke-width="1"/>
+    <text x="670" y="579" text-anchor="middle">WC_ECBILLING_DS / _D</text>
+    <rect x="760" y="564" width="180" height="22" rx="3" fill="#E3F2FD" stroke="#1976D2" stroke-width="1"/>
+    <text x="850" y="579" text-anchor="middle">WC_CUSTATTR_FS</text>
+    <rect x="420" y="592" width="160" height="22" rx="3" fill="#E3F2FD" stroke="#1976D2" stroke-width="1"/>
+    <text x="500" y="607" text-anchor="middle">FS_SALES_BACKLOG_LINES</text>
+    <rect x="590" y="592" width="180" height="22" rx="3" fill="#E3F2FD" stroke="#1976D2" stroke-width="1"/>
+    <text x="680" y="607" text-anchor="middle">F_SALES_BACKLOG_LINES (127 cols)</text>
+    <rect x="780" y="592" width="160" height="22" rx="3" fill="#E3F2FD" stroke="#1976D2" stroke-width="1"/>
+    <text x="860" y="607" text-anchor="middle">+ IDMC audit tables</text>
+  </g>
+  <text x="680" y="635" text-anchor="middle" font-size="11" fill="#424242">T-SQL stored procs for SDE → SIL transforms</text>
+  <text x="680" y="652" text-anchor="middle" font-size="11" fill="#424242">Cross-DB read into Oracle DW for OBIA dim lookups</text>
+
+  <!-- Capacity callout -->
+  <rect x="400" y="690" width="560" height="60" rx="8" fill="#E3F2FD" stroke="#1976D2" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="680" y="715" text-anchor="middle" font-size="12" font-weight="600" fill="#0D47A1">Fabric Capacity · F16 minimum for POC</text>
+  <text x="680" y="734" text-anchor="middle" font-size="11" fill="#546E7A" font-style="italic">Single Dev workspace · Production multi-environment + CI/CD recommended in D-07</text>
+
+  <!-- ===================== SALESFORCE ===================== -->
+  <rect x="1020" y="85" width="360" height="160" rx="8" fill="#FFFFFF" stroke="#00A1E0" stroke-width="2" filter="url(#shadow)"/>
+  <use href="#icon-sfdc" x="1058" y="115"/>
+  <text x="1215" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#0277BD" letter-spacing="1.5">SALESFORCE CRM</text>
+  <line x1="1040" y1="125" x2="1360" y2="125" stroke="#B3E5FC" stroke-width="1"/>
+  <text x="1200" y="151" text-anchor="middle" font-size="14" font-weight="600" fill="#424242">Account (sObject)</text>
+  <text x="1200" y="172" text-anchor="middle" font-size="11" fill="#424242">Mapping #5: Upsert (39 fields)</text>
+  <text x="1200" y="190" text-anchor="middle" font-size="11" fill="#424242">Mapping #6: Update (2 fields)</text>
+  <text x="1200" y="214" text-anchor="middle" font-size="11" fill="#424242">Key: <tspan font-weight="600">External_ID__c</tspan></text>
+  <text x="1200" y="232" text-anchor="middle" font-size="10" fill="#757575" font-style="italic">REST API · batch 200</text>
+
+  <!-- ===================== SUTHERLAND ACCELERATOR SUITE ===================== -->
+  <rect x="1020" y="270" width="360" height="515" rx="10" fill="#F3E5F5" stroke="#5E35B1" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="1200" y="296" text-anchor="middle" font-size="13" font-weight="700" fill="#311B92" letter-spacing="1.5">SUTHERLAND ACCELERATOR SUITE</text>
+  <text x="1200" y="314" text-anchor="middle" font-size="10" fill="#5E35B1" font-style="italic">Runs in Sutherland tenancy · outputs deploy to Canon workspace</text>
+
+  <!-- 6 module tiles -->
+  <g>
+    <rect x="1040" y="330" width="160" height="68" rx="6" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.5" filter="url(#shadow)"/>
+    <use href="#icon-accel" x="1057" y="365"/>
+    <text x="1130" y="354" text-anchor="middle" font-size="11" font-weight="700" fill="#311B92">FabricShift</text>
+    <text x="1130" y="368" text-anchor="middle" font-size="11" font-weight="700" fill="#311B92">Inventory</text>
+    <text x="1130" y="386" text-anchor="middle" font-size="9" fill="#5E35B1">Parse · Classify</text>
+
+    <rect x="1210" y="330" width="160" height="68" rx="6" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.5" filter="url(#shadow)"/>
+    <use href="#icon-accel" x="1227" y="365"/>
+    <text x="1300" y="354" text-anchor="middle" font-size="11" font-weight="700" fill="#311B92">FabricShift</text>
+    <text x="1300" y="368" text-anchor="middle" font-size="11" font-weight="700" fill="#311B92">Convert</text>
+    <text x="1300" y="386" text-anchor="middle" font-size="9" fill="#5E35B1">Generate · Deploy</text>
+
+    <rect x="1040" y="412" width="160" height="68" rx="6" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.5" filter="url(#shadow)"/>
+    <use href="#icon-accel" x="1057" y="447"/>
+    <text x="1130" y="436" text-anchor="middle" font-size="11" font-weight="700" fill="#311B92">FabricShift</text>
+    <text x="1130" y="450" text-anchor="middle" font-size="11" font-weight="700" fill="#311B92">Recon</text>
+    <text x="1130" y="468" text-anchor="middle" font-size="9" fill="#5E35B1">Row + checksum</text>
+
+    <rect x="1210" y="412" width="160" height="68" rx="6" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.5" filter="url(#shadow)"/>
+    <use href="#icon-accel" x="1227" y="447"/>
+    <text x="1300" y="436" text-anchor="middle" font-size="11" font-weight="700" fill="#311B92">FabricShift</text>
+    <text x="1300" y="450" text-anchor="middle" font-size="11" font-weight="700" fill="#311B92">AutoDoc</text>
+    <text x="1300" y="468" text-anchor="middle" font-size="9" fill="#5E35B1">Spec · Lineage</text>
+
+    <rect x="1040" y="494" width="160" height="68" rx="6" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.5" filter="url(#shadow)"/>
+    <use href="#icon-accel" x="1057" y="529"/>
+    <text x="1130" y="518" text-anchor="middle" font-size="11" font-weight="700" fill="#311B92">FabricShift</text>
+    <text x="1130" y="532" text-anchor="middle" font-size="11" font-weight="700" fill="#311B92">WavePlan</text>
+    <text x="1130" y="550" text-anchor="middle" font-size="9" fill="#5E35B1">Effort · Cost · Time</text>
+
+    <rect x="1210" y="494" width="160" height="68" rx="6" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.5" filter="url(#shadow)"/>
+    <use href="#icon-accel" x="1227" y="529"/>
+    <text x="1300" y="518" text-anchor="middle" font-size="11" font-weight="700" fill="#311B92">FabricShift</text>
+    <text x="1300" y="532" text-anchor="middle" font-size="11" font-weight="700" fill="#311B92">Assist</text>
+    <text x="1300" y="550" text-anchor="middle" font-size="9" fill="#5E35B1">AI-assisted residual</text>
+  </g>
+
+  <!-- Accelerator call-out -->
+  <rect x="1040" y="590" width="320" height="180" rx="8" fill="#FFFFFF" stroke="#5E35B1" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="1200" y="612" text-anchor="middle" font-size="11" font-weight="700" fill="#311B92">Drives the full POC lifecycle</text>
+  <text x="1055" y="635" font-size="10" fill="#424242">• Estate inventory &amp; classification (W2 / D-04)</text>
+  <text x="1055" y="653" font-size="10" fill="#424242">• Conversion of all 6 mappings + live demo</text>
+  <text x="1075" y="668" font-size="10" fill="#424242" font-style="italic">of #5 + #6 in Week 5</text>
+  <text x="1055" y="687" font-size="10" fill="#424242">• Continuous reconciliation from Week 1</text>
+  <text x="1055" y="705" font-size="10" fill="#424242">• Per-mapping technical specs (W2–4 / D-05)</text>
+  <text x="1055" y="723" font-size="10" fill="#424242">• Wave plan for 600+ jobs (W5 / D-08)</text>
+  <text x="1055" y="745" font-size="10" font-weight="600" fill="#311B92">→ Automation rate measured &amp;</text>
+  <text x="1055" y="760" font-size="10" font-weight="600" fill="#311B92">  published in D-13 at end of POC</text>
+
+  <!-- ===================== ARROWS / FLOWS ===================== -->
+
+  <!-- SHIR → ADF -->
+  <path d="M 320 600 Q 370 600 380 500 Q 390 195 400 165" fill="none" stroke="#424242" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="332" y="540" width="135" height="22" rx="11" fill="#FFFFFF" stroke="#424242" stroke-width="1"/>
+  <text x="400" y="556" text-anchor="middle" font-size="10" font-weight="600" fill="#424242">HTTPS / ExpressRoute</text>
+
+  <!-- ADF → Lakehouse -->
+  <line x1="530" y1="260" x2="530" y2="290" stroke="#424242" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- ADF → Function -->
+  <line x1="825" y1="260" x2="825" y2="290" stroke="#424242" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Lakehouse → Warehouse -->
+  <line x1="530" y1="440" x2="530" y2="475" stroke="#424242" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="540" y="461" font-size="10" fill="#424242" font-style="italic">T-SQL CTAS / Procs</text>
+
+  <!-- Function → Lakehouse audit -->
+  <path d="M 690 400 Q 660 415 660 425" fill="none" stroke="#424242" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <text x="615" y="463" font-size="9" fill="#424242" font-style="italic">audit log</text>
+
+  <!-- Function → Salesforce -->
+  <path d="M 960 320 Q 990 250 1020 165" fill="none" stroke="#424242" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="945" y="225" width="80" height="22" rx="11" fill="#FFFFFF" stroke="#424242" stroke-width="1"/>
+  <text x="985" y="241" text-anchor="middle" font-size="10" font-weight="600" fill="#424242">REST · Upsert</text>
+
+  <!-- Accelerator → Fabric Warehouse -->
+  <path d="M 1040 570 Q 980 580 960 570" fill="none" stroke="#5E35B1" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrow-dotted)"/>
+  <text x="975" y="546" text-anchor="middle" font-size="10" font-style="italic" fill="#5E35B1">deploys</text>
+  <text x="975" y="560" text-anchor="middle" font-size="10" font-style="italic" fill="#5E35B1">outputs</text>
+
+  <!-- ===================== LEGEND / NOTES ===================== -->
+  <rect x="20" y="820" width="1360" height="60" rx="8" fill="#FAFAFA" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="40" y="843" font-size="11" font-weight="700" fill="#424242">Design decisions</text>
+  <text x="40" y="862" font-size="10" fill="#424242">• Fabric Warehouse (Gold) preserves Oracle DW DDL column-for-column · T-SQL stored procs for SDE→SIL transforms</text>
+  <text x="40" y="876" font-size="10" fill="#424242">• ADF orchestration · SHIR for Oracle source (Mirroring evaluated for production) · Cross-DB read for OBIA dims (production strategy in D-07)</text>
+  <text x="700" y="862" font-size="10" fill="#424242">• Idempotency by SFDC upsert on External_ID__c · Queue-drain scoped to successful rows</text>
+  <text x="700" y="876" font-size="10" fill="#424242">• Schedule mirrors current Informatica cadence — daily / 6-hourly / on-demand / 5-min polling</text>
+
+</svg>
